@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "shipgate_desk",
+      "front_man": "release_coordinator",
+      "aliases": [
+        "shipgate_desk",
+        "release_coordinator"
+      ],
+      "url": "shipgate_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

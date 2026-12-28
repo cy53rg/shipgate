@@ -1,0 +1,13 @@
+name: "WWAW Output Guards Check"
+description: "Validate WWAW agent-manifest.json output_guards configuration with zero runtime dependencies."
+inputs:
+  manifest:
+    description: "Path to agent-manifest.json"
+    required: false
+    default: "agent-manifest.json"
+runs:
+  using: "composite"
+  steps:
+    - name: Run wwaw-output-guards manifest check
+      shell: bash
+      run: node "${{ github.action_path }}/bin/wwaw-output-guards.mjs" check-manifest "${{ inputs.manifest }}"

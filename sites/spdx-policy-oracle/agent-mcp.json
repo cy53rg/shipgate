@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "spdx_policy_oracle",
+  "front_man": "policy_oracle",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

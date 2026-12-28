@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "networks": {
+    "spdx_policy_oracle": {}
+  }
+}

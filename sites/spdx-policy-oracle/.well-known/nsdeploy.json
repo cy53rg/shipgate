@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "spdx_policy_oracle",
+      "front_man": "policy_oracle",
+      "aliases": [
+        "spdx_policy_oracle",
+        "policy_oracle"
+      ],
+      "url": "spdx_policy_oracle"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

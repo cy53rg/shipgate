@@ -1,0 +1,36 @@
+{
+  "name": "@meshfront/wwaw-output-guards",
+  "version": "0.1.0",
+  "description": "Zero-dependency deterministic post-turn output guards, sly_data leak protection, and claim grounding verifier for Open Agentic Web (WWAW MVP 0.3) sites.",
+  "license": "MIT",
+  "author": "MeshFrontLab (https://meshfrontlab.com)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "wwaw-output-guards": "./bin/wwaw-output-guards.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "action.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "keywords": [
+    "open-agentic-web",
+    "wwaw",
+    "output-guards",
+    "prompt-injection",
+    "sly-data",
+    "ai-agents",
+    "security",
+    "zero-dependency"
+  ]
+}

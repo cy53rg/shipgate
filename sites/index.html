@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShipGate | Federated Open Agentic Web Compliance Suite</title>
+  <style>
+    :root { --bg:#070d14; --surface:#0f1a26; --border:#1e3448; --text:#eef6ff; --muted:#93adc4; --accent:#14b8a6; --accent2:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top right, #0d2b38, var(--bg) 58%); color:var(--text); min-height:100vh; padding:3rem 1.25rem; line-height:1.6; }
+    .wrap { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:1.75rem; }
+    .badge { display:inline-block; background:rgba(20,184,166,0.16); color:var(--accent); border:1px solid rgba(20,184,166,0.4); border-radius:999px; padding:0.25rem 0.8rem; font-size:0.78rem; font-weight:700; }
+    h1 { font-size:2.1rem; letter-spacing:-0.02em; margin-top:0.5rem; }
+    .sub { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.5rem; display:flex; flex-direction:column; gap:0.85rem; }
+    .card h2 { font-size:1.18rem; color:#f8fafc; }
+    .card p { color:var(--muted); font-size:0.9rem; flex:1; }
+    a.btn { display:inline-block; background:var(--accent); color:#042022; text-decoration:none; font-weight:700; padding:0.65rem 1.1rem; border-radius:8px; text-align:center; }
+    a.btn.sec { background:#162637; color:var(--text); border:1px solid var(--border); }
+    .meta { font-family:ui-monospace,monospace; font-size:0.8rem; color:var(--accent2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <span class="badge">Open Agentic Web (WWAW MVP 0.3) | Mozilla Otari Compatible | 16/16 Tests Passing</span>
+      <h1>ShipGate Federated Release Compliance Suite</h1>
+      <p class="sub">Local-first supply-chain, SPDX license compatibility, prompt-injection scanning, and deterministic agent output guardrails across two federated agentified websites plus a reusable GitHub Action.</p>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="meta">SITE 1 | nsdeploy-link/v1</div>
+        <h2>ShipGate Desk</h2>
+        <p>Release Compliance Coordinator exposing <code>get_audit_state</code>, <code>load_preset</code>, <code>generate_notice</code>, and SHA-256 <code>lock_release_receipt</code> with active <code>output_guards</code>.</p>
+        <a class="btn" href="./shipgate-desk/">Launch ShipGate Desk</a>
+      </section>
+
+      <section class="card">
+        <div class="meta">SITE 2 | nsdeploy-link/v1</div>
+        <h2>SPDX Policy Oracle</h2>
+        <p>Read-only federated SPDX license compatibility peer exposing <code>get_policy_catalog</code> and <code>check_license_compatibility</code> for Proprietary SaaS, Apache-2.0, and MIT releases.</p>
+        <a class="btn" href="./spdx-policy-oracle/">Launch SPDX Policy Oracle</a>
+      </section>
+
+      <section class="card">
+        <div class="meta">PACKAGE + GITHUB ACTION</div>
+        <h2>@meshfront/wwaw-output-guards</h2>
+        <p>Zero-dependency deterministic output guards blocking secret leaks, echoed <code>sly_data</code>, credential phishing, unallowlisted links, and hallucinated CVEs or SPDX claims.</p>
+        <a class="btn sec" href="https://github.com/cy53rg/shipgate" target="_blank" rel="noopener">View Source &amp; CI on GitHub</a>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

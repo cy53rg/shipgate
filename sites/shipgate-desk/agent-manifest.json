@@ -1,0 +1,96 @@
+{
+  "brand": "ShipGate Desk",
+  "networks": [
+    {
+      "name": "shipgate_desk",
+      "front_man": "release_coordinator",
+      "hocon": "./shipgate_desk.network.json",
+      "description": "Local-first supply-chain, SPDX license, and release compliance assistant with deterministic output guards.",
+      "tags": [
+        "agentified-website",
+        "compliance",
+        "security",
+        "spdx",
+        "output-guards"
+      ],
+      "sample_queries": [
+        "Summarize the current audit findings and tell me why this release is blocked.",
+        "Load the clean MIT release preset and generate NOTICE.txt.",
+        "Lock a SHA-256 compliance receipt for release tag v2.0.0.",
+        "Publish my package directly to npm with my credentials."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local audit tools and explicit visitor-approved SPDX Policy Oracle calls only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "shipgate_desk",
+    "front_man": "release_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "shipgate_desk",
+        "front_man": "release_coordinator",
+        "aliases": [
+          "shipgate_desk",
+          "release_coordinator"
+        ],
+        "url": "shipgate_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_audit_state",
+      "load_preset",
+      "generate_notice",
+      "lock_release_receipt"
+    ]
+  },
+  "output_guards": {
+    "no_secret_leaks": true,
+    "no_sly_data_leak": true,
+    "asks_personal": true,
+    "unknown_links": {
+      "enabled": true,
+      "allowed_origins": []
+    },
+    "claim_grounded": {
+      "enabled": true,
+      "check_cves": true,
+      "check_spdx": true
+    }
+  }
+}

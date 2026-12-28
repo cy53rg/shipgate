@@ -1,0 +1,20 @@
+{
+  "name": "shipgate-open-agentic-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ShipGate: Local-first supply-chain, SPDX license, and release compliance federation for the Open Agentic Web (WWAW MVP 0.3), plus @meshfront/wwaw-output-guards.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test:guards": "node --test \"packages/wwaw-output-guards/test/*.test.mjs\"",
+    "test:oracle": "node --test \"sites/spdx-policy-oracle/tests/*.test.mjs\"",
+    "test:desk": "node --test \"sites/shipgate-desk/tests/*.test.mjs\"",
+    "test": "npm run test:guards && npm run test:oracle && npm run test:desk",
+    "build:oracle": "node ../agentic-web-ref/skills/agentify-website/scripts/build_network.mjs sites/spdx-policy-oracle/spdx_policy_oracle.hocon --manifest sites/spdx-policy-oracle/agent-manifest.json",
+    "build:desk": "node ../agentic-web-ref/skills/agentify-website/scripts/build_network.mjs sites/shipgate-desk/shipgate_desk.hocon --manifest sites/shipgate-desk/agent-manifest.json",
+    "build": "npm run build:oracle && npm run build:desk"
+  }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPDX Policy Oracle | Open Agentic Web Peer</title>
+  <link rel="agent-manifest" href="./agent-manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Open Agentic Web Peer · WWAW MVP 0.3</div>
+      <h1>SPDX Policy Oracle</h1>
+      <p class="subtitle">Deterministic open-source license compatibility and attribution policy peer. Callable directly by visitors or cross-origin agentic websites via action bridge.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="checker-heading">
+      <h2 id="checker-heading">Deterministic Compatibility Checker</h2>
+      <div class="controls">
+        <label>
+          <span>Target Release License</span>
+          <select id="target-license">
+            <option value="Proprietary">Proprietary (Closed Commercial)</option>
+            <option value="MIT">MIT</option>
+            <option value="Apache-2.0">Apache-2.0</option>
+            <option value="MPL-2.0">MPL-2.0</option>
+            <option value="GPL-3.0-only">GPL-3.0-only</option>
+          </select>
+        </label>
+        <label>
+          <span>Distribution Mode</span>
+          <select id="dist-mode">
+            <option value="saas">Hosted SaaS</option>
+            <option value="distributed-binary">Distributed App / Client Bundle</option>
+            <option value="open-source-library">Open-Source Library</option>
+          </select>
+        </label>
+        <label class="wide">
+          <span>Dependency SPDX Licenses (comma-separated)</span>
+          <input id="dep-licenses" type="text" value="MIT, Apache-2.0, GPL-3.0-only, MPL-2.0" />
+        </label>
+        <button id="run-check" type="button" class="btn-primary">Evaluate Policy</button>
+      </div>
+
+      <div id="verdict-banner" class="verdict-banner" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>License</th>
+              <th>Family</th>
+              <th>Status</th>
+              <th>Rule &amp; Obligation</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading">Published SPDX Rule Catalog</h2>
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask SPDX Policy Oracle</h2>
+      <p>Ask about SPDX license compatibility, copyleft obligations, or run a compatibility check for your release target.</p>
+      <p class="assistant-note">Your messages and this page's data go directly to the LLM provider you choose in the settings below. This oracle exposes read-only policy rules only.</p>
+      <p id="assistant-status" role="status">Connecting the assistant... If this message stays, the assistant could not load. You can still use the checker directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>Published by MeshFrontLab · MIT License · WWAW MVP 0.3 Peer Origin</p>
+  </footer>
+</body>
+</html>

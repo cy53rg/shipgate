@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipGate Desk | Local-First Release &amp; License Compliance Federation</title>
+  <link rel="agent-manifest" href="./agent-manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">Open Agentic Web · WWAW MVP 0.3 · MeshFrontLab</div>
+        <h1>ShipGate Desk</h1>
+        <p class="subtitle">Local-first release, SPDX license, and agent-artifact compliance workbench. Your lockfiles and SKILL.md stay in your browser; cross-origin SPDX policy checks run through our federated peer oracle with explicit visitor consent.</p>
+      </div>
+      <div class="hero-badges">
+        <span class="badge">Zero Server Upload</span>
+        <span class="badge">Zero-Key Instant Audit</span>
+        <span class="badge">Output Guards Active</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="workbench-heading">
+      <div class="section-head">
+        <h2 id="workbench-heading">1. Local Preflight Audit (Zero API Key Required)</h2>
+        <div class="preset-bar">
+          <button type="button" class="btn-chip" data-preset="saas-agpl-conflict">Preset: SaaS AGPL + Secret Leak</button>
+          <button type="button" class="btn-chip" data-preset="agent-skill-audit">Preset: AI Agent SKILL.md Risk</button>
+          <button type="button" class="btn-chip" data-preset="clean-mit-release">Preset: Clean MIT Release</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label>
+          <span>Target Release License</span>
+          <select id="sg-target-license">
+            <option value="Proprietary">Proprietary (Closed Commercial)</option>
+            <option value="MIT">MIT</option>
+            <option value="Apache-2.0">Apache-2.0</option>
+            <option value="MPL-2.0">MPL-2.0</option>
+            <option value="GPL-3.0-only">GPL-3.0-only</option>
+          </select>
+        </label>
+        <label>
+          <span>Distribution Mode</span>
+          <select id="sg-dist-mode">
+            <option value="saas">Hosted SaaS</option>
+            <option value="distributed-binary">Distributed App / Client Bundle</option>
+            <option value="open-source-library">Open-Source Library</option>
+          </select>
+        </label>
+        <label>
+          <span>Private Workspace Label (kept in browser sly_data)</span>
+          <input id="sg-repo-label" type="text" value="acme-billing-api (private)" />
+        </label>
+      </div>
+
+      <label class="textarea-label">
+        <span>Paste package.json, lockfile snippet, or SKILL.md</span>
+        <textarea id="sg-payload" rows="8" spellcheck="false"></textarea>
+      </label>
+
+      <div class="action-row">
+        <button id="sg-run-audit" type="button" class="btn-primary">Run Local Audit</button>
+        <button id="sg-generate-notice" type="button" class="btn-secondary">Generate NOTICE.txt</button>
+        <button id="sg-lock-receipt" type="button" class="btn-secondary">Lock SHA-256 Compliance Receipt</button>
+      </div>
+
+      <div id="sg-verdict" class="verdict-banner" aria-live="polite"></div>
+
+      <div class="grid-two">
+        <div>
+          <h3>Compliance &amp; Security Findings</h3>
+          <ul id="sg-findings-list" class="findings-list"></ul>
+        </div>
+        <div>
+          <h3>Detected Dependencies</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Package</th><th>Version</th><th>SPDX</th></tr>
+              </thead>
+              <tbody id="sg-pkg-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sg-notice-box" class="output-box hidden">
+        <h3>Generated NOTICE.txt</h3>
+        <pre id="sg-notice-text"></pre>
+      </div>
+
+      <div id="sg-receipt-box" class="output-box hidden">
+        <h3>SHA-256 Pinned Release Receipt</h3>
+        <pre id="sg-receipt-text"></pre>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="guards-heading">
+      <div class="section-head">
+        <h2 id="guards-heading">2. Live @meshfront/wwaw-output-guards Verifier (Idea #134 &amp; Issue #322)</h2>
+        <button id="sg-sim-attack" type="button" class="btn-chip">Simulate 3B Model Leak / Hallucination</button>
+      </div>
+      <p class="muted-text">Deterministic post-turn guard running in-browser to block leaked API keys, echoed private <code>sly_data</code>, unallowlisted phishing links, and hallucinated CVE or SPDX claims before they reach the user.</p>
+      <div id="sg-guard-status" class="guard-status" aria-live="polite">Guard ready. Click "Simulate 3B Model Leak / Hallucination" or chat with the assistant below to inspect live post-turn verification.</div>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">3. Ask ShipGate Assistant (WWAW 0.3 + Mozilla Otari / BYOK)</h2>
+      <p>Ask the browser-native agent network to explain findings, verify SPDX policies via our federated SPDX Policy Oracle peer, generate NOTICE.txt, or lock a SHA-256 compliance receipt.</p>
+      <p class="assistant-note">Your messages and this page's audit summary go directly to the LLM provider you choose in AI model settings below (never to a ShipGate server). You confirm anything irreversible, such as locking a release receipt, before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant... If this message stays, the assistant could not load. You can still use the local compliance workbench directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>Built by MeshFrontLab · MIT License · Includes reusable <code>@meshfront/wwaw-output-guards</code> open-source package</p>
+  </footer>
+</body>
+</html>
