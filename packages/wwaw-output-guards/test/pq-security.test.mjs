@@ -61,7 +61,8 @@ test("Hybrid Ed25519+WOTS+-SHA256 receipt verifies and rejects tamper and downgr
 
 test("Native ML-KEM-768 and ML-DSA-65 hybrid patterns pass when supported by runtime", () => {
   const caps = detectPqCapabilities();
-  if (!caps.nativeMlKem768 || !caps.nativeMlDsa65) return;
+  assert.equal(caps.nativeMlKem768, true, "Node 24.7+ with OpenSSL 3.5+ native ML-KEM-768 is required");
+  assert.equal(caps.nativeMlDsa65, true, "Node 24.7+ with OpenSSL 3.5+ native ML-DSA-65 is required");
 
   const rx = crypto.generateKeyPairSync("x25519");
   const rm = crypto.generateKeyPairSync("ml-kem-768");
