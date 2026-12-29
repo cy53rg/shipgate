@@ -12,7 +12,8 @@
     "wwaw-output-guards": "./bin/wwaw-output-guards.mjs"
   },
   "exports": {
-    ".": "./src/index.mjs"
+    ".": "./src/index.mjs",
+    "./pq": "./src/pq-security.mjs"
   },
   "files": [
     "src/",
