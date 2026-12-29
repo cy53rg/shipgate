@@ -19,7 +19,7 @@
    - Independent read-only WWAW peer exporting `get_policy_catalog` and `check_license_compatibility` (`nsdeploy-link/v1`).
 3. **`packages/wwaw-output-guards` (Deterministic Output Guardrails, Post-Quantum Security Module & GitHub Action):**
    - Zero-dependency ESM package & GitHub Action (`action.yml`) enforcing `no_secret_leaks`, `no_sly_data_leak`, `asks_personal`, `unknown_links` origin allowlists, `claim_grounded` (blocking hallucinated CVE IDs and ungrounded SPDX claims), and `code_word_only`.
-   - **Post-Quantum Security Layer (`src/pq.mjs`, [`cbom.json`](cbom.json)):** Native Node.js 24+ NIST FIPS 203 (`X25519+ML-KEM-768` + `AES-256-GCM`) HNDL-resistant envelope encryption for private compliance archives, hybrid NIST FIPS 204 (`Ed25519+ML-DSA-65`) + zero-dependency `Ed25519+WOTS+-SHA256` release receipt co-signing with 32-byte `SHA3-256` `pqCommitment` anchors, deterministic `PASS / WARN / FAIL` PQ readiness scoring, and CI-verified tamper, downgrade, and payload-budget tests.
+   - **Post-Quantum Security Layer (`src/pq-security.mjs`, [`cbom.json`](cbom.json)):** Native Node.js 24+ NIST FIPS 203 (`X25519+ML-KEM-768` + `AES-256-GCM`) HNDL-resistant envelope encryption for private compliance archives, hybrid NIST FIPS 204 (`Ed25519+ML-DSA-65`) + zero-dependency `Ed25519+WOTS+-SHA256` release receipt co-signing with 32-byte `SHA3-256` `pqCommitment` anchors, deterministic `PASS / WARN / FAIL` PQ readiness scoring, and CI-verified tamper, downgrade, and payload-budget tests.
 
 ## Quick Start & Verification
 
