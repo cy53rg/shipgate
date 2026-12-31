@@ -28,10 +28,10 @@
 npm test
 ```
 
-All 3 test suites (31 tests) run with zero external dependencies on Node.js 22+ (native NIST FIPS 203/204 `ML-KEM-768` and `ML-DSA-65` active on Node.js 24.7+):
+All 3 test suites (33 tests) run with zero external dependencies on Node.js 22+ (native NIST FIPS 203/204 `ML-KEM-768` and `ML-DSA-65` active on Node.js 24.7+):
 - `npm run test:guards`: 14 tests covering secret leak redaction, `sly_data` protection, unallowlisted link redaction, credential-solicitation blocking, hallucinated CVE/SPDX detection, manifest schema validation, plus Post-Quantum HNDL encryption, hybrid `ML-DSA-65` / `WOTS+-SHA256` receipt tamper/downgrade rejection, payload budgets, and `cbom.json` validation.
 - `npm run test:oracle`: 4 tests covering SPDX catalog lookup and Proprietary SaaS / Apache-2.0 copyleft conflict rules.
-- `npm run test:desk`: 13 tests covering live lookups with stand-in sources, licence expressions, version ranges, incomplete checks, the partner link, AGPL/AWS key blocking, `SKILL.md` prompt injection detection, clean MIT `NOTICE.txt` generation, and version-pinned SHA-256 release receipt locking.
+- `npm run test:desk`: 15 tests covering live lookups with stand-in sources, licence expressions, version ranges, incomplete checks, the partner link, AGPL/AWS key blocking, `SKILL.md` prompt injection detection, clean MIT `NOTICE.txt` generation, and version-pinned SHA-256 release receipt locking.
 
 ## Limits
 
