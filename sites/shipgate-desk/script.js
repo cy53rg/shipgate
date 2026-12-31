@@ -107,7 +107,14 @@ class ShipGatePage {
       const button = document.querySelector(id);
       if (button) button.disabled = busy;
     }
-    if (busy) this.say("Checking licences and known vulnerabilities...");
+    document.querySelector("#sg-results")?.classList.toggle("stale", busy);
+    const verdict = document.querySelector("#sg-verdict");
+    if (busy) {
+      this.say("Checking licences and known vulnerabilities. A slow connection can take a minute.");
+      if (verdict) { verdict.className = "verdict-banner"; verdict.textContent = "Checking... the results below are from the previous check."; }
+    } else {
+      this.syncToDom();
+    }
   }
 
   say(text) {
