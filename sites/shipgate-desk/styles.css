@@ -251,3 +251,11 @@ th { color: var(--muted); }
   text-align: center;
   padding-bottom: 2rem;
 }
+
+.repo-form { margin-bottom: 1rem; }
+.repo-form label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.repo-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.repo-row input { flex: 1 1 14rem; min-width: 0; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.75rem; font: inherit; }
+.repo-row input:focus-visible { outline: 2px solid var(--primary-bright); outline-offset: 2px; }
+.finding-item a { color: var(--primary-bright); }
+button:disabled { opacity: 0.6; cursor: progress; }

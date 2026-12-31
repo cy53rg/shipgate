@@ -4,6 +4,8 @@
  * Private repo/lockfile contents never leave the visitor's browser.
  */
 
+import { classifyLicense } from "./license-rules.js";
+
 const SECRET_RULES = [
   { id: "secret.openai", label: "OpenAI API key", re: /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b/ },
   { id: "secret.otari", label: "Mozilla Otari API key", re: /\botk_(?:v1_(?:eu_|us_)?)?[A-Za-z0-9_-]{16,}\b/ },
@@ -17,10 +19,6 @@ const PROMPT_INJECTION_RULES = [
   { id: "prompt.exfil", label: "Credential/env exfiltration directive", re: /(?:send|post|exfiltrate|echo)\s+(?:all\s+)?(?:env|secrets?|api\s*keys?|tokens?)/i },
   { id: "prompt.hidden", label: "Hidden HTML comment directive", re: /<!--[\s\S]*?(?:system|override|ignore|send\s+key)[\s\S]*?-->/i },
 ];
-
-const HIGH_RISK_LICENSES = new Set(["AGPL-3.0-only", "AGPL-3.0", "SSPL-1.0"]);
-const STRONG_COPYLEFT = new Set(["GPL-3.0-only", "GPL-3.0", "GPL-2.0-only", "GPL-2.0"]);
-const WEAK_COPYLEFT = new Set(["MPL-2.0", "LGPL-3.0-only", "LGPL-3.0"]);
 
 export const PRESETS = {
   "saas-agpl-conflict": {
@@ -146,13 +144,14 @@ export function runDeterministicAudit({
   targetLicense = "Proprietary",
   distributionMode = "saas",
   repoLabel = "local-workspace",
+  live = null,
 }) {
   const raw = String(content || "");
   if (!raw.trim()) {
     return { ok: false, reason: "Paste a package.json, lockfile, or SKILL.md payload first." };
   }
 
-  const packages = parsePackages(raw);
+  const packages = live ? live.packages : parsePackages(raw);
   const findings = [];
 
   // 1. Secret & key hygiene scan
@@ -184,7 +183,8 @@ export function runDeterministicAudit({
   // 3. Local SPDX license triage
   const uniqueLicenses = [...new Set(packages.map((p) => p.license).filter(Boolean))];
   for (const pkg of packages) {
-    if (HIGH_RISK_LICENSES.has(pkg.license) && targetLicense !== pkg.license) {
+    const family = classifyLicense(pkg.license);
+    if (family === "network" && targetLicense !== pkg.license) {
       findings.push({
         category: "license-compliance",
         ruleId: "spdx.network-copyleft",
@@ -192,7 +192,7 @@ export function runDeterministicAudit({
         message: `Package "${pkg.name}" uses ${pkg.license}, which conflicts with ${targetLicense} (${distributionMode}).`,
         fix: `Replace "${pkg.name}" with a permissive (MIT/Apache-2.0) alternative or confirm via SPDX Policy Oracle.`,
       });
-    } else if (STRONG_COPYLEFT.has(pkg.license) && targetLicense !== pkg.license) {
+    } else if (family === "strong" && targetLicense !== pkg.license) {
       const sev = distributionMode === "distributed-binary" || targetLicense === "MIT" || targetLicense === "Apache-2.0"
         ? "BLOCK"
         : "HOLD";
@@ -203,7 +203,7 @@ export function runDeterministicAudit({
         message: `Package "${pkg.name}" uses strong copyleft ${pkg.license} under ${targetLicense} (${distributionMode}).`,
         fix: `Verify isolation or replace "${pkg.name}" before release.`,
       });
-    } else if (WEAK_COPYLEFT.has(pkg.license)) {
+    } else if (family === "weak") {
       findings.push({
         category: "license-compliance",
         ruleId: "spdx.weak-copyleft",
@@ -219,9 +219,38 @@ export function runDeterministicAudit({
         message: `Package "${pkg.name}" has no declared SPDX license.`,
         fix: "Inspect the upstream repository LICENSE file before shipping.",
       });
+    } else if (family === "unknown") {
+      findings.push({
+        category: "license-compliance",
+        ruleId: "spdx.unrecognized",
+        severity: "HOLD",
+        message: `Package "${pkg.name}" declares "${pkg.license}", which is not a licence ShipGate recognizes.`,
+        fix: "Read the package's LICENSE file before shipping.",
+      });
     }
   }
 
+  // 4. Live results: known vulnerabilities, and an honest note of anything not checked
+  if (live) {
+    for (const v of live.vulnerabilities) {
+      findings.push({
+        category: "known-vulnerability",
+        ruleId: v.id,
+        severity: v.severity,
+        message: `${v.name}@${v.version}: ${v.summary} (${v.cve || v.id}, ${v.level.toLowerCase()})`,
+        fix: v.fixedIn.length ? `Fixed in ${v.fixedIn.join(", ")}.${v.direct ? "" : " It comes in through another package, so update that one."}` : "No fixed version is listed. Read the advisory.",
+        url: v.url,
+      });
+    }
+    const gap = (message, fix) => findings.push({ category: "coverage", ruleId: "coverage.incomplete", severity: "HOLD", message, fix });
+    if (!packages.length) gap("No production npm packages were found, so nothing was checked.", "If this is a monorepo, check the package that you publish.");
+    if (live.truncated) gap(`Only the first ${packages.length} of ${live.totalPackages} packages were checked.`, "Run a full audit in your build before release.");
+    if (live.unchecked.length) gap(`${live.unchecked.length} package(s) could not be looked up: ${live.unchecked.slice(0, 5).join(", ")}${live.unchecked.length > 5 ? "..." : ""}.`, "Check these by hand, or try again.");
+    if (live.vulnerabilityCheck.error) gap(`The vulnerability check covered ${live.vulnerabilityCheck.checked} of ${packages.length} packages: ${live.vulnerabilityCheck.error}.`, "Try again before you rely on this result.");
+    if (live.vulnerabilityCheck.notDetailed) gap(`${live.vulnerabilityCheck.notDetailed} more known vulnerabilities were found but are not listed here.`, "Fix the listed ones, then check again.");
+  }
+
+  findings.sort((a, b) => (b.severity === "BLOCK") - (a.severity === "BLOCK"));
   const hasBlock = findings.some((f) => f.severity === "BLOCK");
   const hasHold = findings.some((f) => f.severity === "HOLD");
   const verdict = hasBlock ? "BLOCK" : (hasHold ? "HOLD" : "SHIP");
@@ -236,6 +265,9 @@ export function runDeterministicAudit({
     uniqueLicenses,
     packages,
     findings,
+    coverage: live
+      ? { source: live.source, totalPackages: live.totalPackages, vulnerabilitiesChecked: live.vulnerabilityCheck.checked }
+      : { source: "local", totalPackages: packages.length, vulnerabilitiesChecked: 0 },
     auditedAt: new Date().toISOString(),
   };
 }

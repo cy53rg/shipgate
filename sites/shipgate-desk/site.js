@@ -2,7 +2,7 @@ import { App } from "./script.js";
 import { evaluateOutputGuards } from "./js/output-guards.js";
 
 export class AssistantMount {
-  static GREETING = "I can summarize your local compliance findings, switch sample workspaces, generate NOTICE.txt, and lock a SHA-256 compliance receipt.";
+  static GREETING = "Name a public GitHub npm project and I will check its licences and known vulnerabilities. I can also explain findings, generate NOTICE.txt, and lock a SHA-256 compliance receipt.";
 
   static DIALOGS = {
     lock_release_receipt: {
@@ -66,7 +66,7 @@ export class AssistantMount {
       const report = evaluateOutputGuards(text, {
         slyData: { repoLabel: App.page.repoLabel },
         toolResults: [App.page.getState()],
-        allowedOrigins: [location.origin],
+        allowedOrigins: [location.origin, "https://osv.dev"],
       });
       guardBox.className = `guard-status ${report.ok ? "clean" : "blocked"}`;
       guardBox.textContent = report.ok

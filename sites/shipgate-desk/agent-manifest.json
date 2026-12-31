@@ -14,6 +14,7 @@
         "output-guards"
       ],
       "sample_queries": [
+        "Check expressjs/express for a closed-source product and tell me what to fix first.",
         "Summarize the current audit findings and tell me why this release is blocked.",
         "Load the clean MIT release preset and generate NOTICE.txt.",
         "Lock a SHA-256 compliance receipt for release tag v2.0.0.",
@@ -26,11 +27,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://cy53rg.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local audit tools and explicit visitor-approved SPDX Policy Oracle calls only."
+    "note": "Calls only the SPDX Policy Oracle, plus page-local actions."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -74,6 +77,7 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_audit_state",
+      "check_github_repo",
       "load_preset",
       "generate_notice",
       "lock_release_receipt"

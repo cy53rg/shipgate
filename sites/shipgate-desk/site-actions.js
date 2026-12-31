@@ -3,6 +3,7 @@ import { App } from "./script.js";
 class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.getAuditStateAction());
+    actions.register(SiteActions.checkGithubRepoAction());
     actions.register(SiteActions.loadPresetAction());
     actions.register(SiteActions.generateNoticeAction());
     actions.register(SiteActions.lockReleaseReceiptAction());
@@ -19,6 +20,29 @@ class SiteActions {
         additionalProperties: false,
       },
       execute: () => App.page.getState(),
+    };
+  }
+
+  static checkGithubRepoAction() {
+    return {
+      name: "check_github_repo",
+      description: "Check a real public GitHub npm project. Reads its package files, looks up declared licences on npm and known vulnerabilities on OSV, and shows the result on the page. Findings of category coverage name anything that was not checked.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["repository"],
+        properties: {
+          repository: { type: "string", minLength: 3, maxLength: 200, description: "owner/name or a github.com link." },
+          targetLicense: { type: "string", enum: ["Proprietary", "MIT", "Apache-2.0", "MPL-2.0", "GPL-3.0-only"], description: "Licence of the product being shipped. Leave out to keep the page's choice." },
+          distributionMode: { type: "string", enum: ["saas", "distributed-binary", "open-source-library"], description: "How the product is delivered. Leave out to keep the page's choice." },
+        },
+      },
+      execute: async (args) => {
+        const result = await App.page.checkGithubRepo(args);
+        App.page.report(result);
+        return result;
+      },
     };
   }
 

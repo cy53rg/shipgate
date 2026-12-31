@@ -4,10 +4,15 @@ import {
   runDeterministicAudit,
   sha256Hex,
 } from "./js/audit-engine.js";
+import { fetchRepoManifest, lookUp, parseRepoReference } from "./js/live-sources.js";
 import { evaluateOutputGuards } from "./js/output-guards.js";
 
 class ShipGatePage {
+  static STATE_LIMIT = 40;
+
   constructor() {
+    this.runId = 0;
+    this.busy = false;
     this.version = 0;
     this.activePreset = "saas-agpl-conflict";
     this.targetLicense = PRESETS[this.activePreset].targetLicense;
@@ -38,8 +43,10 @@ class ShipGatePage {
       verdict: this.lastAudit?.verdict || "NONE",
       packageCount: this.lastAudit?.packageCount || 0,
       uniqueLicenses: this.lastAudit?.uniqueLicenses || [],
-      packages: this.lastAudit?.packages || [],
-      findings: this.lastAudit?.findings || [],
+      packages: (this.lastAudit?.packages || []).slice(0, ShipGatePage.STATE_LIMIT),
+      findingCount: this.lastAudit?.findings.length || 0,
+      findings: (this.lastAudit?.findings || []).slice(0, ShipGatePage.STATE_LIMIT),
+      coverage: this.lastAudit?.coverage || null,
       hasNotice: Boolean(this.lastNotice),
       lockedReceipt: this.lockedReceipt,
       availablePresets: Object.values(PRESETS).map((p) => ({
@@ -48,8 +55,68 @@ class ShipGatePage {
         targetLicense: p.targetLicense,
         distributionMode: p.distributionMode,
       })),
-      partnerOracleNote: "SPDX Policy Oracle is available as a peer agentic website for authoritative SPDX compatibility checks.",
     };
+  }
+
+  /** Read a public GitHub project's npm files and check every production package. */
+  async checkGithubRepo({ repository, targetLicense, distributionMode }) {
+    const ref = parseRepoReference(repository);
+    if (!ref) return { ok: false, reason: "Give a public GitHub project as owner/name or its github.com link." };
+    return this.runLive(async () => {
+      const files = await fetchRepoManifest(ref);
+      if (!files.manifest) return { reason: `No package.json was found at the top of ${ref.label}. ShipGate checks public npm projects.` };
+      return { files, content: JSON.stringify(files.manifest, null, 2), repoLabel: ref.label };
+    }, { targetLicense, distributionMode });
+  }
+
+  /** Check pasted package.json or package-lock.json content against the live sources. */
+  async checkPastedOnline({ content, targetLicense, distributionMode, repoLabel }) {
+    return this.runLive(async () => {
+      let json;
+      try { json = JSON.parse(content); } catch { return { reason: "The live check needs a complete package.json or package-lock.json." }; }
+      return { files: { manifest: json, lock: json?.packages ? json : null }, content, repoLabel };
+    }, { targetLicense, distributionMode });
+  }
+
+  async runLive(load, { targetLicense, distributionMode }) {
+    const run = ++this.runId;
+    const license = targetLicense || this.targetLicense;
+    const mode = distributionMode || this.distributionMode;
+    this.setBusy(true);
+    try {
+      const job = await load();
+      if (job.reason) return { ok: false, reason: job.reason };
+      const live = await lookUp(job.files);
+      if (run !== this.runId) return { ok: false, reason: "A newer check replaced this one." };
+      const audit = runDeterministicAudit({ content: job.content, targetLicense: license, distributionMode: mode, repoLabel: job.repoLabel, live });
+      Object.assign(this, { activePreset: null, targetLicense: license, distributionMode: mode, repoLabel: job.repoLabel, payload: job.content, lastNotice: "", lockedReceipt: null, lastAudit: audit });
+      this.version += 1;
+      this.syncToDom();
+      return this.getState();
+    } catch (error) {
+      return { ok: false, reason: `The live check could not finish (${error.name === "TimeoutError" ? "a source took too long" : error.message}). Nothing on the page changed.` };
+    } finally {
+      if (run === this.runId) this.setBusy(false);
+    }
+  }
+
+  setBusy(busy) {
+    this.busy = busy;
+    if (typeof document === "undefined") return;
+    for (const id of ["#sg-check-repo", "#sg-check-online"]) {
+      const button = document.querySelector(id);
+      if (button) button.disabled = busy;
+    }
+    if (busy) this.say("Checking licences and known vulnerabilities...");
+  }
+
+  say(text) {
+    const el = typeof document === "undefined" ? null : document.querySelector("#sg-live-status");
+    if (el) el.textContent = text;
+  }
+
+  report(result) {
+    this.say(result.ok ? `Checked ${result.packageCount} package(s) in ${result.repoLabel || this.repoLabel}.` : result.reason);
   }
 
   loadPreset(presetId) {
@@ -57,6 +124,9 @@ class ShipGatePage {
     if (!preset) {
       return { ok: false, reason: `Unknown preset "${presetId}". Choose one of: ${Object.keys(PRESETS).join(", ")}.` };
     }
+    this.runId += 1;
+    this.setBusy(false);
+    this.say("");
     this.activePreset = preset.id;
     this.targetLicense = preset.targetLicense;
     this.distributionMode = preset.distributionMode;
@@ -88,6 +158,11 @@ class ShipGatePage {
       repoLabel: this.repoLabel,
     });
     if (!audit.ok) return audit;
+    this.runId += 1;
+    this.setBusy(false);
+    this.say("");
+    this.lastNotice = "";
+    this.lockedReceipt = null;
     this.lastAudit = audit;
     this.version += 1;
     this.syncToDom();
@@ -136,6 +211,7 @@ class ShipGatePage {
       packageCount: this.lastAudit.packageCount,
       uniqueLicenses: this.lastAudit.uniqueLicenses,
       findingCount: this.lastAudit.findings.length,
+      coverage: this.lastAudit.coverage,
       lockedAt: new Date().toISOString(),
     };
     const digest = await sha256Hex(JSON.stringify(receiptBody));
@@ -202,7 +278,7 @@ class ShipGatePage {
 
     if (verdictEl && this.lastAudit) {
       verdictEl.className = `verdict-banner ${this.lastAudit.verdict}`;
-      verdictEl.textContent = `Verdict: ${this.lastAudit.verdict} | ${this.lastAudit.packageCount} package(s) | ${this.lastAudit.findings.length} finding(s) | Target: ${this.targetLicense} (${this.distributionMode}) | State v${this.version}`;
+      verdictEl.textContent = `Verdict: ${this.lastAudit.verdict} | ${this.lastAudit.packageCount} package(s) | ${this.lastAudit.findings.length} finding(s) | Target: ${this.targetLicense} (${this.distributionMode}) | Known vulnerabilities: ${this.lastAudit.coverage.source === "local" ? "not checked" : `checked for ${this.lastAudit.coverage.vulnerabilitiesChecked} package(s)`} | State v${this.version}`;
     }
 
     if (findingsEl && this.lastAudit) {
@@ -225,6 +301,14 @@ class ShipGatePage {
           fix.className = "fix";
           fix.textContent = `Fix: ${f.fix}`;
           li.append(pill, msg, fix);
+          if (f.url) {
+            const link = document.createElement("a");
+            link.href = f.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Read the advisory";
+            li.append(link);
+          }
           findingsEl.append(li);
         }
       }
@@ -262,6 +346,18 @@ class ShipGatePage {
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => this.loadPreset(btn.dataset.preset));
+    });
+
+    const choices = () => ({
+      targetLicense: document.querySelector("#sg-target-license").value,
+      distributionMode: document.querySelector("#sg-dist-mode").value,
+    });
+    document.querySelector("#sg-repo-form")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      this.report(await this.checkGithubRepo({ repository: document.querySelector("#sg-repo").value, ...choices() }));
+    });
+    document.querySelector("#sg-check-online")?.addEventListener("click", async () => {
+      this.report(await this.checkPastedOnline({ content: document.querySelector("#sg-payload").value, repoLabel: document.querySelector("#sg-repo-label").value, ...choices() }));
     });
 
     document.querySelector("#sg-run-audit")?.addEventListener("click", () => {

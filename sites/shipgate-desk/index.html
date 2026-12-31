@@ -15,7 +15,7 @@
       <div>
         <div class="eyebrow">Open Agentic Web · WWAW MVP 0.3 · MeshFrontLab</div>
         <h1>ShipGate Desk</h1>
-        <p class="subtitle">Local-first release, SPDX license, and agent-artifact compliance workbench. Your lockfiles and SKILL.md stay in your browser; cross-origin SPDX policy checks run through our federated peer oracle with explicit visitor consent.</p>
+        <p class="subtitle">Local-first release, SPDX license, and agent-artifact compliance workbench. Check any public npm project for licence conflicts and known vulnerabilities. Pasted files stay in your browser unless you press "Check pasted packages online", which sends package names and versions to npm and OSV.</p>
       </div>
       <div class="hero-badges">
         <span class="badge">Zero Server Upload</span>
@@ -28,12 +28,23 @@
   <main class="container">
     <section class="card" aria-labelledby="workbench-heading">
       <div class="section-head">
-        <h2 id="workbench-heading">1. Local Preflight Audit (Zero API Key Required)</h2>
-        <div class="preset-bar">
-          <button type="button" class="btn-chip" data-preset="saas-agpl-conflict">Preset: SaaS AGPL + Secret Leak</button>
-          <button type="button" class="btn-chip" data-preset="agent-skill-audit">Preset: AI Agent SKILL.md Risk</button>
-          <button type="button" class="btn-chip" data-preset="clean-mit-release">Preset: Clean MIT Release</button>
+        <h2 id="workbench-heading">1. Check a project (no API key needed)</h2>
+      </div>
+
+      <form id="sg-repo-form" class="repo-form">
+        <label for="sg-repo">Check a real project: public GitHub link or owner/name</label>
+        <div class="repo-row">
+          <input id="sg-repo" type="text" placeholder="expressjs/express" autocomplete="off" spellcheck="false" required />
+          <button id="sg-check-repo" type="submit" class="btn-primary">Check project</button>
         </div>
+        <p id="sg-live-status" class="muted-text" role="status"></p>
+      </form>
+
+      <p class="muted-text">Or try a sample:</p>
+      <div class="preset-bar">
+        <button type="button" class="btn-chip" data-preset="saas-agpl-conflict">Preset: SaaS AGPL + Secret Leak</button>
+        <button type="button" class="btn-chip" data-preset="agent-skill-audit">Preset: AI Agent SKILL.md Risk</button>
+        <button type="button" class="btn-chip" data-preset="clean-mit-release">Preset: Clean MIT Release</button>
       </div>
 
       <div class="controls">
@@ -68,6 +79,7 @@
 
       <div class="action-row">
         <button id="sg-run-audit" type="button" class="btn-primary">Run Local Audit</button>
+        <button id="sg-check-online" type="button" class="btn-secondary">Check pasted packages online</button>
         <button id="sg-generate-notice" type="button" class="btn-secondary">Generate NOTICE.txt</button>
         <button id="sg-lock-receipt" type="button" class="btn-secondary">Lock SHA-256 Compliance Receipt</button>
       </div>
